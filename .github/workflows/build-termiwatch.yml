@@ -1,0 +1,29 @@
+name: Build TermiWatch
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check Xcode
+        run: xcodebuild -version
+
+      - name: List project targets
+        run: xcodebuild -list -project TermiWatch.xcodeproj
+
+      - name: Compile TermiWatch
+        run: |
+          xcodebuild \
+            -project TermiWatch.xcodeproj \
+            -scheme TermiWatch \
+            -configuration Debug \
+            -destination 'generic/platform=iOS' \
+            CODE_SIGNING_ALLOWED=NO \
+            build
