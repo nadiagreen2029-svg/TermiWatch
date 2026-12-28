@@ -12,12 +12,6 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check Xcode
-        run: xcodebuild -version
-
-      - name: List project targets
-        run: xcodebuild -list -project TermiWatch.xcodeproj
-
       - name: Compile TermiWatch
         run: |
           xcodebuild \
@@ -25,5 +19,20 @@ jobs:
             -scheme TermiWatch \
             -configuration Debug \
             -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Debug-iphoneos/TermiWatch.app Payload/
+          test -d Payload/TermiWatch.app/Watch
+          zip -r TermiWatch.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TermiWatch
+          path: TermiWatch.ipa
+          if-no-files-found: error
